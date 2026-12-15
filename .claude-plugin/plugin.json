@@ -1,6 +1,6 @@
 {
   "name": "usage-band",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Band above the prompt showing context window fill, remaining rate-limit usage and prompt-cache time left",
   "types": "./types/index.d.ts"
 }

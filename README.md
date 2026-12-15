@@ -5,7 +5,7 @@ context window is, your remaining rate-limit usage and how long the prompt cache
 stays warm:
 
 ```
-ctx ▰▰▱▱▱▱▱▱  23% 230k/1M │ 5h ▰▰▰▰▰▱▱▱  60% ↻ 2h30m │ 7d ▰▰▰▰▰▰▱▱  70% ↻ 2h40m │ cache ▰▰▰▰▰▰▰▰ 59m
+ctx ━━──────  23% 230k/1M │ 5h ━━━━━───  60% ↻ 2h30m │ 7d ━━━━━━──  70% ↻ 2h40m │ cache ━━━━━━━━ 59m
 ```
 
 - **ctx**: how full the context window is, with tokens used / window size

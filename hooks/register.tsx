@@ -90,9 +90,16 @@ export const register: Register = on => {
     // a column, which pushed part of a segment onto the next row.
     const bodyColumns = e.props.bodyColumns
     const BAR = bodyColumns >= 118 ? 8 : bodyColumns >= 100 ? 5 : 0
-    const bar = (fraction: number) => {
+    // Box-drawing lines: most monospace fonts have them, so the bar does not
+    // depend on the terminal's fallback font.
+    const bar = (fraction: number, color: string | undefined) => {
       const full = Math.round(Math.min(1, Math.max(0, fraction)) * BAR)
-      return '▰'.repeat(full) + '▱'.repeat(BAR - full)
+      return (
+        <Box flexShrink={0}>
+          {full > 0 && <Text color={color}>{'━'.repeat(full)}</Text>}
+          {full < BAR && <Text dimColor>{'─'.repeat(BAR - full)}</Text>}
+        </Box>
+      )
     }
 
     // Context window: how full it is (grows as the conversation does).
@@ -102,7 +109,7 @@ export const register: Register = on => {
       <Box key="ctx" columnGap={1} flexShrink={0}>
         <Text bold>ctx</Text>
         {used === null && <Text dimColor>대기 중</Text>}
-        {used !== null && BAR > 0 && <Text color={ctxColor}>{bar(used / 100)}</Text>}
+        {used !== null && BAR > 0 && bar(used / 100, ctxColor)}
         {used !== null && <Text color={ctxColor}>{`${Math.round(used)}%`.padStart(4)}</Text>}
         {used !== null && c?.tokens !== undefined && bodyColumns >= 100 && (
           <Text dimColor>{`${fmtTokens(c.tokens)}/${fmtTokens(c.window)}`}</Text>
@@ -117,7 +124,7 @@ export const register: Register = on => {
       return (
         <Box key={l.kind} columnGap={1} flexShrink={0}>
           <Text bold>{LABEL[l.kind] ?? l.kind}</Text>
-          {BAR > 0 && <Text color={color}>{bar(left / 100)}</Text>}
+          {BAR > 0 && bar(left / 100, color)}
           <Text color={color}>{`${Math.round(left)}%`.padStart(4)}</Text>
           {Number.isFinite(reset) && reset > 0 && (
             <Text dimColor>{`↻ ${fmtDuration(reset)}`}</Text>
@@ -143,9 +150,7 @@ export const register: Register = on => {
         <Text bold>cache</Text>
         {leftMs === null && <Text dimColor>대기 중</Text>}
         {leftMs !== null && leftMs <= 0 && <Text color="red">만료</Text>}
-        {leftMs !== null && leftMs > 0 && BAR > 0 && (
-          <Text color={cacheColor}>{bar(leftMs / ttlMs)}</Text>
-        )}
+        {leftMs !== null && leftMs > 0 && BAR > 0 && bar(leftMs / ttlMs, cacheColor)}
         {leftMs !== null && leftMs > 0 && <Text color={cacheColor}>{fmtDuration(leftMs)}</Text>}
       </Box>,
     )
